@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Amateur League Standings API — Документация</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com"></script>
+  <script>
+    window.onload = () => {
+      window.ui = SwaggerUIBundle({
+        url: './openapi.json',
+        dom_id: '#swagger-ui',
+      });
+    };
+  </script>
+</body>
+</html>
