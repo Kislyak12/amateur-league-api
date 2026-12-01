@@ -45,12 +45,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies, generate OpenAPI and download Swagger UI assets
+      - name: Install dependencies and generate OpenAPI + Swagger assets
         run: |
           pip install -r requirements.txt
-          python -c "import json; from app.main import app; json.dump(app.openapi(), open('docs/openapi.json', 'w'), ensure_ascii=False, indent=2)"
-          curl -fSL https://jsdelivr.net -o docs/swagger-ui.css
-          curl -fSL https://jsdelivr.net -o docs/swagger-ui-bundle.js
+          python -c "import json, urllib.request; from app.main import app; json.dump(app.openapi(), open('docs/openapi.json', 'w'), ensure_ascii=False, indent=2); urllib.request.urlretrieve('https://unpkg.com', 'docs/swagger-ui.css'); urllib.request.urlretrieve('https://unpkg.com', 'docs/swagger-ui-bundle.js')"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
