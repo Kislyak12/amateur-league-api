@@ -47,8 +47,8 @@ jobs:
 
       - name: Install dependencies and generate OpenAPI + Swagger assets
         run: |
-          pip install -r requirements.txt
-          python -c "import json, urllib.request; from app.main import app; json.dump(app.openapi(), open('docs/openapi.json', 'w'), ensure_ascii=False, indent=2); urllib.request.urlretrieve('https://jsdelivr.net', 'docs/swagger-ui.css'); urllib.request.urlretrieve('https://jsdelivr.net', 'docs/swagger-ui-bundle.js')"
+          pip install -r requirements.txt swagger-ui-bundle
+          python -c "import json, shutil, pathlib, swagger_ui_bundle; from app.main import app; json.dump(app.openapi(), open('docs/openapi.json', 'w'), ensure_ascii=False, indent=2); p = pathlib.Path(swagger_ui_bundle.swagger_ui_path); shutil.copy(p / 'swagger-ui.css', 'docs/swagger-ui.css'); shutil.copy(p / 'swagger-ui-bundle.js', 'docs/swagger-ui-bundle.js')"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
