@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
@@ -8,7 +9,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# --- Модели данных ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class TeamCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=50, description="Название команды")
@@ -39,14 +46,10 @@ class StandingRow(BaseModel):
     goal_diff: int
     points: int
 
-# --- Хранилище в памяти ---
-
 teams_db: List[Team] = []
 matches_db: List[Match] = []
 team_id_counter = 1
 match_id_counter = 1
-
-# --- Эндпоинты ---
 
 @app.get("/", tags=["Health"])
 def health_check():
@@ -72,7 +75,6 @@ def delete_team(team_id: int):
     for index, team in enumerate(teams_db):
         if team.id == team_id:
             teams_db.pop(index)
-            # Удаляем матчи с участием удалённой команды
             global matches_db
             matches_db = [m for m in matches_db if m.home_team_id != team_id and m.away_team_id != team_id]
             return
@@ -145,7 +147,6 @@ def get_standings():
         data["goal_diff"] = data["goals_for"] - data["goals_against"]
         rows.append(data)
 
-    # Сортировка: Очки -> Разница мячей -> Забитые мячи
     rows.sort(key=lambda r: (r["points"], r["goal_diff"], r["goals_for"]), reverse=True)
 
     return [
